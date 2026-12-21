@@ -28,19 +28,28 @@ def fit_and_evaluate(x_train, y_train, x_eval, y_eval, degree):
     Hint: np.polyfit returns the coefficients; np.polyval applies them.
     """
     # TODO: implement (2 lines)
-    raise NotImplementedError
+    coef = np.polyfit(x_train, y_train, degree)
+    y_pred = np.polyval(coef, x_eval)
+    return mean_squared_error(y_eval, y_pred)
 
 
 def main():
     x, y = generate_data()
 
-    # TODO 1: split train/test 70/30 BEFORE any fitting.
-    #         (shuffle with a fixed seed or cut in order — decide and note it)
-    # TODO 2: for degree in [1, 4, 12]:
-    #           - "leaky" error: fit on train, evaluate ON TRAIN
-    #           - honest error: fit on train, evaluate ON TEST
-    # TODO 3: print the degree x train-error x test-error table
-    raise NotImplementedError
+    # TODO 1: split 70/30 embaralhado, semente fixa
+    rng = np.random.default_rng(42)
+    idx = rng.permutation(len(x))
+    corte = int(0.7 * len(x))
+    tr, te = idx[:corte], idx[corte:]
+    x_train, y_train = x[tr], y[tr]
+    x_test, y_test = x[te], y[te]
+
+    # TODO 2 e 3: para cada grau, erro vazado (treino) e honesto (teste)
+    print("grau | erro treino | erro teste")
+    for grau in [1, 4, 12]:
+        erro_treino = fit_and_evaluate(x_train, y_train, x_train, y_train, grau)
+        erro_teste = fit_and_evaluate(x_train, y_train, x_test, y_test, grau)
+        print(f"{grau} | {erro_treino:.4f} | {erro_teste:.4f}")
 
 
 if __name__ == "__main__":
