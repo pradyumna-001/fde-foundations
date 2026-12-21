@@ -1,18 +1,52 @@
-# Step 1 — Hands-on de segunda (21/12, 08:00–12:00)
+# Step 1 — Evaluator (ML Foundations)
 
-Na sexta à noite você leu precision/recall, matriz de confusão e train/validation/test splits, e parou cansado antes de bias-variance, logits/softmax e gradient descent. Segunda começa fechando essa leitura que faltou — depois é **construir a régua com as próprias mãos** e sair com a prova pública do Step 1.
+Build the ruler with your own hands: classifier metrics implemented from scratch, numpy only. No `sklearn.metrics` — the tests in `test_evaluator.py` are the self-check; they do not contain the solution.
 
-Regra da sessão (a sua): hands-on do zero. Nada de `sklearn.metrics` — você implementa as métricas em numpy puro. Os testes em `test_avaliador.py` são o seu autocheque; eles não contêm a solução.
+## Part 1 — The evaluator (from scratch, numpy only)
 
-## Ordem da manhã (4h)
+In `evaluator.py`, implement:
 
-1. **08:00–08:30 — Fechar a leitura que faltou.** Primeiro alvo (5 min, sem ler): diga com suas palavras o que são TP/FP/FN/TN e responda a pergunta que ficou aberta na sexta — num sistema de cliente, o que custa mais: responder errado ou não responder? Depois leia bias-variance e logits/softmax (links abaixo); gradient descent só como refresh conversacional (epoch/batch/iteration) pela lista do Step 1 no repositório, se sobrar tempo.
-2. **08:30–10:00 — Parte 1: o avaliador** (`avaliador.py`, os 4 grupos de funções, incluindo precision@k/recall@k).
-3. **10:00–11:00 — Parte 2: limiar e custo** (experimento A, usando o seu avaliador — sem funções novas).
-4. **11:00–11:30 — Parte 3: o experimento do vazamento** (experimento B).
-5. **11:30–12:00 — Publicar a prova** (ver "Prova pública" abaixo).
+1. `confusion_matrix(y_true, y_pred)` → returns `(tp, fp, fn, tn)` as integers.
+2. `precision(tp, fp)`, `recall(tp, fn)`, `f1(p, r)` → floats; define the zero-denominator behavior (return 0.0 and document why).
+3. `evaluate(y_true, y_pred)` → dict with tp/fp/fn/tn, precision, recall, f1 and accuracy.
+4. `precision_at_k(relevant, k)` and `recall_at_k(relevant, total_relevant, k)` — the bridge to RAG: `relevant` is a 0/1 list in the order the system returned the documents.
 
-## Leituras de referência (links verificados em 18/12/2026)
+Run `python test_evaluator.py` (or `python -m pytest test_evaluator.py -v`) until everything is green. If you are stuck for more than 15 minutes on one function, go back to paper: draw the 2x2 matrix and derive the formula again before looking at any hint.
+
+## Part 2 — Threshold and cost
+
+`lead_data.py` holds 40 WhatsApp messages from a motorcycle store, each with a `score` (0–1, output of a hypothetical classifier) and the true label `hot_lead` (1 = it really was a lead).
+
+**Experiment A:**
+
+1. For thresholds from 0.1 to 0.9 (step 0.1), compute precision, recall and F1 with your evaluator.
+2. Build the table and answer in writing:
+   - Which threshold maximizes F1?
+   - Suppose an FP costs R$5 (salesperson time answering someone who won't buy) and an FN costs R$80 (a lost lead who would have closed a sale). Which threshold minimizes the total cost `5*FP + 80*FN`? Is it the same as the max-F1 one? Why?
+   - Write the sentence you would say to the store owner explaining the threshold choice without using the words "precision" and "recall".
+
+## Part 3 — The leakage experiment
+
+**Experiment B** (in `leakage.py`, skeleton ready):
+
+1. Generate the noisy curve points with `generate_data()` (40 points, fixed seed — few on purpose: this is the scenario where a high degree memorizes the noise and the test error explodes).
+2. Fit a high-degree polynomial (e.g. 12) **and evaluate it on the same training set**. Note the error.
+3. Now split train/test (70/30) **before** fitting, fit on train only and evaluate on test. Note the error.
+4. Repeat with degrees 1 and 4. Build the degree x train-error x test-error table.
+5. Answer in writing: where is the leakage in step 2? Which degree would you ship to a client, and which number would you show them — train or test? Connect it to FinAgent: why do its evals need a case set the system never saw during prompt tuning?
+
+## Public proof (closes Step 1)
+
+This repo with:
+
+- `evaluator.py` + `test_evaluator.py` green;
+- the Experiment A table and its three answers;
+- the Experiment B table and its answers;
+- a final paragraph: "what I would explain to a client about why accuracy alone lies" (use the lazy-classifier example: 99% accuracy, zero recall).
+
+Exit criterion: explain the precision/recall threshold, leakage and overfitting in your own words, without reading.
+
+## Reference readings
 
 - [Precision vs Recall](https://outcomeschool.com/blog/precision-vs-recall)
 - [How does a confusion matrix work?](https://outcomeschool.com/blog/confusion-matrix)
@@ -20,55 +54,11 @@ Regra da sessão (a sua): hands-on do zero. Nada de `sklearn.metrics` — você 
 - [How does the Bias-Variance Tradeoff work?](https://outcomeschool.com/blog/bias-variance-tradeoff)
 - [What are Logits in Machine Learning?](https://outcomeschool.com/blog/logits-in-machine-learning)
 - [What is the Softmax Function and How Does It Work?](https://outcomeschool.com/blog/softmax-function)
-- Repositório: [Forward Deployed Engineer Roadmap](https://github.com/amitshekhariitbhu/forward-deployed-engineer-roadmap) — Step 1: AI and Machine Learning Essentials
+- Roadmap: [Forward Deployed Engineer Roadmap](https://github.com/amitshekhariitbhu/forward-deployed-engineer-roadmap) — Step 1: AI and Machine Learning Essentials
 
-## Parte 1 — O avaliador (do zero, só numpy)
+## Hints (only if truly stuck)
 
-Em `avaliador.py`, implemente:
-
-1. `matriz_confusao(y_true, y_pred)` → devolve `(tp, fp, fn, tn)` como inteiros.
-2. `precision(tp, fp)`, `recall(tp, fn)`, `f1(p, r)` → floats; defina o comportamento quando o denominador é zero (retorne 0.0 e documente por quê).
-3. `avaliar(y_true, y_pred)` → dict com tp/fp/fn/tn, precision, recall, f1 e acurácia.
-4. `precision_at_k(relevantes, k)` e `recall_at_k(relevantes, total_relevantes, k)` — a ponte para RAG: `relevantes` é uma lista de 0/1 na ordem em que o sistema devolveu os documentos.
-
-Rode `python test_avaliador.py` (ou `python -m pytest test_avaliador.py -v`) até ficar tudo verde. Se travar por mais de 15 minutos numa função, volte ao papel: desenhe a matriz 2×2 e derive a fórmula de novo antes de olhar qualquer dica.
-
-## Parte 2 — Limiar e custo (o cenário é o seu)
-
-O arquivo `dados_leads.py` traz 40 mensagens de WhatsApp de uma loja de motos, cada uma com um `score` (0–1, saída de um classificador hipotético) e o rótulo real `lead_quente` (1 = era lead de verdade).
-
-**Experimento A:**
-
-1. Para limiares de 0.1 a 0.9 (passo 0.1), calcule precision, recall e F1 com o seu avaliador.
-2. Monte a tabela e responda por escrito (no seu texto da prova):
-   - Qual limiar maximiza o F1?
-   - Suponha que um FP custa R$ 5 (tempo do vendedor respondendo quem não compra) e um FN custa R$ 80 (lead perdido que fecharia uma parcela). Qual limiar minimiza o custo total `5·FP + 80·FN`? Ele é o mesmo do F1 máximo? Por quê?
-   - Escreva a frase que você diria ao dono da loja explicando a escolha do limiar sem usar as palavras "precision" e "recall".
-
-## Parte 3 — O experimento do vazamento
-
-**Experimento B** (em `vazamento.py`, esqueleto pronto):
-
-1. Gere os pontos da curva com ruído usando `gerar_dados()` de `vazamento.py` (40 pontos, semente fixa — poucos de propósito: é o cenário em que o grau alto decora o ruído e o erro de teste explode).
-2. Ajuste um polinômio de grau alto (ex.: 12) **e avalie no mesmo conjunto de treino**. Anote o erro.
-3. Agora separe treino/teste (70/30) **antes** de ajustar, ajuste só no treino e avalie no teste. Anote o erro.
-4. Repita com grau 1 e grau 4. Monte a tabela grau × erro-treino × erro-teste.
-5. Responda por escrito: onde está o vazamento no passo 2? Qual grau você entregaria a um cliente, e qual número você mostraria para ele — o do treino ou o do teste? Conecte com o FinAgent: por que os evals da issue #194 precisam de um conjunto de casos que o sistema nunca viu durante o ajuste de prompt?
-
-## Prova pública (fecha o Step 1)
-
-Publique um repositório ou gist com:
-
-- `avaliador.py` + `test_avaliador.py` verdes;
-- a tabela do Experimento A e suas três respostas;
-- a tabela do Experimento B e suas respostas;
-- um parágrafo final: "o que eu explicaria a um cliente sobre por que a acurácia sozinha mente" (use o exemplo do classificador preguiçoso: 99% de acurácia, recall zero).
-
-Critério de saída (o seu): explicar limiar precision/recall, vazamento e overfitting com as suas palavras, sem ler. Se conseguir, o Step 1 fecha e a terça começa no Step 2.
-
-## Dicas (só se travar de verdade)
-
-- TP/FP/FN/TN: a primeira palavra diz se o sistema acertou (True/False); a segunda, o que ele previu (Positive/Negative).
-- Precision lê a **linha** dos "sim" do sistema: TP/(TP+FP). Recall lê a **coluna** dos "sim" reais: TP/(TP+FN).
-- precision@k: dos k primeiros documentos devolvidos, quantos eram relevantes. recall@k: de todos os relevantes que existem, quantos apareceram nos k primeiros.
-- No Experimento B, se o erro de teste do grau 12 não explodir, aumente o ruído ou reduza os pontos de treino — o fenômeno que você quer ver é erro-treino ≈ 0 com erro-teste alto.
+- TP/FP/FN/TN: the first word says whether the system was right (True/False); the second, what it predicted (Positive/Negative).
+- Precision reads the **row** of the system's "yes": TP/(TP+FP). Recall reads the **column** of real "yes": TP/(TP+FN).
+- precision@k: of the first k documents returned, how many were relevant. recall@k: of all relevant items that exist, how many appeared in the first k.
+- In Experiment B, if the degree-12 test error does not explode, increase the noise or reduce the training points — the phenomenon you want is train error ~0 with high test error.
