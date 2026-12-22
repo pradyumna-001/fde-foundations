@@ -1,0 +1,10 @@
+o cliente chegou pelo anúncio e perguntou o preço da moto mais barata da loja.
+o vendedor respondeu com o modelo, a entrada e a parcela do financiamento.
+quem recebe a simulação na hora decide mais rápido e visita a loja no mesmo dia.
+a conversa de descoberta serve para entender o problema antes de propor a solução.
+o sistema organiza a memória dos clientes: quem pediu qual modelo, quem simulou, quem visitou e quem comprou.
+um lembrete no dia seguinte, com a parcela do modelo que o cliente pediu, traz o cliente de volta.
+o gestor acompanha as empresas da carteira toda manhã e não quer perder nenhum fato relevante.
+a nota da manhã resume as notícias de cada empresa e aponta o que mudou na tese.
+custo por chamada, tempo de resposta e qualidade da busca são medidos em cada execução.
+tokenização é o primeiro passo: o modelo não enxerga letras nem palavras, enxerga pedaços de texto.
